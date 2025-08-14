@@ -7,9 +7,16 @@
  *
  * Learn more at https://developers.cloudflare.com/workers/
  */
-
 export default {
-	async fetch(request, env, ctx) {
-		return new Response('Hello World!');
-	},
+	async fetch(request, env) {
+		const results = await env.DB.prepare("SELECT * FROM users").all();
+		return new Response(JSON.stringify(results.results), {
+			headers: { "Content-Type": "application/json" },
+			cors: {
+				origin: "*",
+				methods: ["GET", "POST", "PUT", "DELETE"],
+				allowedHeaders: ["Content-Type", "Authorization"]
+			}
+		});
+	}
 };
